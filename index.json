@@ -1,0 +1,66 @@
+{
+  "format": "revit-model-mcp/pack-catalog",
+  "formatVersion": 1,
+  "catalogId": "official",
+  "name": "Model MCP Official Pack Catalog",
+  "packs": [
+    {
+      "id": "model-mcp.bim-qa",
+      "name": "BIM QA checks",
+      "version": "1.0.0",
+      "description": "Read-only quality checks for unplaced rooms, unnamed views, and level elevations. Results cover the host model only, not linked documents.",
+      "publisher": "Model MCP",
+      "minProductVersion": "3.0.0",
+      "revitYears": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026,
+        2027
+      ],
+      "capabilities": [
+        "read",
+        "csharp-code"
+      ],
+      "toolCount": 3,
+      "fingerprint": "2cbf58ec418f1fbdda5cdd8041855198d8013766173a3ab9b475387c1a636f92",
+      "downloadUrl": "https://raw.githubusercontent.com/sharafutdinovdi/revit-model-mcp-packs/main/packs/model-mcp.bim-qa/model-mcp.bim-qa.mcptools.json",
+      "sha256": "d49f3d2d77ed2857c89d3f486fd624d7429c403286dbee22b0780b3616960566",
+      "sizeBytes": 5184,
+      "source": {
+        "repository": "https://github.com/sharafutdinovdi/revit-model-mcp-packs",
+        "path": "packs/model-mcp.bim-qa/model-mcp.bim-qa.mcptools.json"
+      }
+    },
+    {
+      "id": "model-mcp.docs-sheets",
+      "name": "Documentation and sheets",
+      "version": "1.0.0",
+      "description": "Read-only checks for views that are not on sheets and a summary of sheets and viewports. Results cover the host model only.",
+      "publisher": "Model MCP",
+      "minProductVersion": "3.0.0",
+      "revitYears": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026,
+        2027
+      ],
+      "capabilities": [
+        "read",
+        "csharp-code"
+      ],
+      "toolCount": 3,
+      "fingerprint": "405cff7140c5743f42281f1b9c9ea12eda4c8fd8e5ee0881cf8195e24811b61f",
+      "downloadUrl": "https://raw.githubusercontent.com/sharafutdinovdi/revit-model-mcp-packs/main/packs/model-mcp.docs-sheets/model-mcp.docs-sheets.mcptools.json",
+      "sha256": "bf857d493af709f2e46a6ef5d2677171fac218b28e8604f2cfc451beea72e27f",
+      "sizeBytes": 5390,
+      "source": {
+        "repository": "https://github.com/sharafutdinovdi/revit-model-mcp-packs",
+        "path": "packs/model-mcp.docs-sheets/model-mcp.docs-sheets.mcptools.json"
+      }
+    }
+  ]
+}

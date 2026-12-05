@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/sharafutdinovdi/revit-model-mcp-packs/main/schemas/pack.schema.json",
+  "title": "Model MCP tool pack, format version 2",
+  "description": "Structural schema for a revit-model-mcp/tool-pack v2 file. Model MCP rejects unknown fields, so catalog metadata such as capabilities and source is not part of a pack file: it is derived into index.json. Fingerprints, text normalization, and parameter schemas are verified by scripts/build_index.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "pack", "tools", "fingerprint"],
+  "properties": {
+    "format": { "const": "revit-model-mcp/tool-pack" },
+    "formatVersion": { "const": 2 },
+    "pack": { "$ref": "#/$defs/manifest" },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/tool" }
+    },
+    "fingerprint": { "$ref": "#/$defs/sha256" }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "semver": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-([0-9A-Za-z-]+\\.)*[0-9A-Za-z-]+)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "httpsUrl": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://[^/?#@\\s]+([/?#]\\S*)?$"
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "version", "publisher", "description", "minProductVersion", "revitYears"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "version": { "$ref": "#/$defs/semver" },
+        "publisher": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "minProductVersion": { "$ref": "#/$defs/semver" },
+        "revitYears": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 1000, "maximum": 9999 }
+        },
+        "publisherUrl": { "$ref": "#/$defs/httpsUrl" },
+        "homepage": { "$ref": "#/$defs/httpsUrl" },
+        "support": { "$ref": "#/$defs/httpsUrl" },
+        "licence": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "aiInstruction": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "icon16": { "type": "string", "minLength": 1, "maxLength": 65536 },
+        "icon32": { "type": "string", "minLength": 1, "maxLength": 65536 }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format", "formatVersion", "name", "label", "description", "mode",
+        "testedRevitYears", "transaction", "parameters", "code", "fingerprint"
+      ],
+      "properties": {
+        "format": { "const": "revit-model-mcp/tool" },
+        "formatVersion": { "const": 2 },
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "mode": { "enum": ["read", "action"] },
+        "testedRevitYears": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 2022, "maximum": 2027 }
+        },
+        "transaction": { "enum": ["auto", "group"] },
+        "parameters": {
+          "type": "string",
+          "maxLength": 65536,
+          "description": "A JSON text holding a closed scalar object schema, stored in canonical form."
+        },
+        "code": { "type": "string", "minLength": 1, "description": "C# script body, stored trimmed with LF line endings and one trailing newline." },
+        "fingerprint": { "$ref": "#/$defs/sha256" },
+        "form": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/formBlock" }
+        },
+        "icon16": { "type": "string", "minLength": 1, "maxLength": 65536 },
+        "icon32": { "type": "string", "minLength": 1, "maxLength": 65536 }
+      }
+    },
+    "scalar": { "type": ["string", "integer", "boolean"] },
+    "formBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "label"],
+      "properties": {
+        "kind": { "enum": ["file", "table", "elements", "options", "preview"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "extensions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "enum": [".csv", ".xlsx"] }
+        },
+        "direction": { "enum": ["in", "out"] },
+        "required": { "type": "boolean" },
+        "file": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "sheet": { "type": "string", "minLength": 1, "maxLength": 31 },
+        "uniqueKey": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "choices": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "$ref": "#/$defs/scalar" } },
+        "default": { "$ref": "#/$defs/scalar" },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "type", "required"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+              "type": { "enum": ["text", "number", "integer", "boolean"] },
+              "required": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

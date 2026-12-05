@@ -1,0 +1,65 @@
+{
+  "format": "revit-model-mcp/tool-pack",
+  "formatVersion": 2,
+  "pack": {
+    "id": "model-mcp.docs-sheets",
+    "name": "Documentation and sheets",
+    "version": "1.0.0",
+    "publisher": "Model MCP",
+    "description": "Read-only checks for views that are not on sheets and a summary of sheets and viewports. Results cover the host model only.",
+    "minProductVersion": "3.0.0",
+    "revitYears": [
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027
+    ],
+    "homepage": "https://github.com/sharafutdinovdi/revit-model-mcp-packs",
+    "licence": "MIT",
+    "aiInstruction": "Run the checks on the active model. Lists are capped at 500 rows; the count field holds the full total. Report counts first, then the rows."
+  },
+  "tools": [
+    {
+      "format": "revit-model-mcp/tool",
+      "formatVersion": 2,
+      "name": "docs_unplaced_views",
+      "label": "Unplaced views",
+      "description": "List floor plan, ceiling plan, section, and elevation views that are not placed on any sheet.",
+      "mode": "read",
+      "testedRevitYears": [],
+      "transaction": "auto",
+      "parameters": "{\"additionalProperties\":false,\"properties\":{},\"type\":\"object\"}",
+      "code": "var doc = ctx.Document;\nif (doc == null) return new { error = \"No active document.\" };\nconst int limit = 500;\nvar placed = new HashSet<string>(\n    new FilteredElementCollector(doc).OfClass(typeof(Viewport)).Cast<Viewport>().Select(viewport => viewport.ViewId.ToString()));\nvar wanted = new HashSet<ViewType> { ViewType.FloorPlan, ViewType.CeilingPlan, ViewType.Section, ViewType.Elevation };\nvar rows = new List<object>();\nvar total = 0;\nforeach (var view in new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase))\n{\n    if (view.IsTemplate || !wanted.Contains(view.ViewType) || placed.Contains(view.Id.ToString())) continue;\n    total++;\n    if (rows.Count >= limit) continue;\n    rows.Add(new { id = view.Id.ToString(), name = view.Name, type = view.ViewType.ToString(), level = view.GenLevel?.Name });\n}\nreturn new { count = total, truncated = total > rows.Count, views = rows };\n",
+      "fingerprint": "6a185fac6c9e316da4b1c669dc34dcc02f0feced3e005ae12411f144840efc43"
+    },
+    {
+      "format": "revit-model-mcp/tool",
+      "formatVersion": 2,
+      "name": "docs_sheet_summary",
+      "label": "Sheet summary",
+      "description": "Summarize sheets grouped by discipline and number series, with sheet, viewport, and empty sheet counts.",
+      "mode": "read",
+      "testedRevitYears": [],
+      "transaction": "auto",
+      "parameters": "{\"additionalProperties\":false,\"properties\":{},\"type\":\"object\"}",
+      "code": "var doc = ctx.Document;\nif (doc == null) return new { error = \"No active document.\" };\nvar sheets = new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().ToList();\nvar groups = sheets\n    .Select(sheet =>\n    {\n        var discipline = sheet.LookupParameter(\"Discipline\")?.AsString();\n        var number = sheet.SheetNumber ?? \"\";\n        var series = new string(number.TakeWhile(character => !char.IsDigit(character)).ToArray()).Trim(' ', '-', '.', '_');\n        return new\n        {\n            discipline = string.IsNullOrWhiteSpace(discipline) ? \"(none)\" : discipline,\n            series = series.Length == 0 ? \"(none)\" : series,\n            viewports = sheet.GetAllViewports().Count\n        };\n    })\n    .GroupBy(item => new { item.discipline, item.series })\n    .OrderBy(group => group.Key.discipline, StringComparer.OrdinalIgnoreCase).ThenBy(group => group.Key.series, StringComparer.OrdinalIgnoreCase)\n    .Select(group => new\n    {\n        discipline = group.Key.discipline,\n        series = group.Key.series,\n        sheetCount = group.Count(),\n        viewportCount = group.Sum(item => item.viewports),\n        emptySheetCount = group.Count(item => item.viewports == 0)\n    })\n    .ToArray();\nreturn new { sheetCount = sheets.Count, groups };\n",
+      "fingerprint": "bc0505e460eb402edb44b2513e0401b2ace6cd10c9dee4da37047db082622778"
+    },
+    {
+      "format": "revit-model-mcp/tool",
+      "formatVersion": 2,
+      "name": "docs_empty_sheets",
+      "label": "Empty sheets",
+      "description": "List sheets that have no viewports placed.",
+      "mode": "read",
+      "testedRevitYears": [],
+      "transaction": "auto",
+      "parameters": "{\"additionalProperties\":false,\"properties\":{},\"type\":\"object\"}",
+      "code": "var doc = ctx.Document;\nif (doc == null) return new { error = \"No active document.\" };\nconst int limit = 500;\nvar rows = new List<object>();\nvar total = 0;\nforeach (var sheet in new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().OrderBy(s => s.SheetNumber, StringComparer.OrdinalIgnoreCase))\n{\n    if (sheet.GetAllViewports().Count > 0) continue;\n    total++;\n    if (rows.Count >= limit) continue;\n    rows.Add(new { id = sheet.Id.ToString(), number = sheet.SheetNumber, name = sheet.Name, placeholder = sheet.IsPlaceholder });\n}\nreturn new { count = total, truncated = total > rows.Count, sheets = rows };\n",
+      "fingerprint": "cb6361dd3bda8391c609cd3b5147b83c4918052f8fbcfbcabe8b77dd7b6ef182"
+    }
+  ],
+  "fingerprint": "405cff7140c5743f42281f1b9c9ea12eda4c8fd8e5ee0881cf8195e24811b61f"
+}
