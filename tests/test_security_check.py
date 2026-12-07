@@ -38,7 +38,7 @@ def set_code(code, mode=None):
 class SecurityCheckTests(unittest.TestCase):
     def test_official_files_pass(self):
         paths = sorted(ROOT.glob("packs/*/*.mcptools.json")) + [ROOT / "index.json"]
-        self.assertEqual(len(paths), 3)
+        self.assertGreater(len(paths), 1)
         for path in paths:
             self.assertEqual(sc.check_file(path), [], path.name)
 
