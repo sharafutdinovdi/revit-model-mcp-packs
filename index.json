@@ -37,6 +37,38 @@
       }
     },
     {
+      "id": "model-mcp.bim-utilities",
+      "name": "BIM Utilities",
+      "version": "1.0.0",
+      "description": "Batch rename views and sheets, renumber element marks by level and coordinates, and place or separate overlapping tags on the active view. Supports dry-run previews.",
+      "publisher": "Model MCP",
+      "minProductVersion": "3.0.0",
+      "revitYears": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026,
+        2027
+      ],
+      "testedRevitYears": [
+        2026
+      ],
+      "capabilities": [
+        "action",
+        "csharp-code"
+      ],
+      "toolCount": 4,
+      "fingerprint": "a4d7da8238e3b6b3b01e4e3c3205bdb9f872523172118a48762198772e5ec0a4",
+      "downloadUrl": "https://raw.githubusercontent.com/sharafutdinovdi/revit-model-mcp-packs/main/packs/model-mcp.bim-utilities/model-mcp.bim-utilities.mcptools.json",
+      "sha256": "1c87d93e11093493c6fbfb10e72f8b551539847af5128bcf2b360c67cae83b9e",
+      "sizeBytes": 26847,
+      "source": {
+        "repository": "https://github.com/sharafutdinovdi/revit-model-mcp-packs",
+        "path": "packs/model-mcp.bim-utilities/model-mcp.bim-utilities.mcptools.json"
+      }
+    },
+    {
       "id": "model-mcp.docs-sheets",
       "name": "Documentation and sheets",
       "version": "1.0.0",
