@@ -51,16 +51,18 @@
         2026,
         2027
       ],
-      "testedRevitYears": [],
+      "testedRevitYears": [
+        2026
+      ],
       "capabilities": [
         "action",
         "csharp-code"
       ],
       "toolCount": 4,
-      "fingerprint": "4c4d7c06ed9a1c4636a95614dc0dcb3e0d0e184d12dccc67abb49313821416be",
+      "fingerprint": "a4d7da8238e3b6b3b01e4e3c3205bdb9f872523172118a48762198772e5ec0a4",
       "downloadUrl": "https://raw.githubusercontent.com/sharafutdinovdi/revit-model-mcp-packs/main/packs/model-mcp.bim-utilities/model-mcp.bim-utilities.mcptools.json",
-      "sha256": "6618e93c87badf1a8ab141cc32631a7037ca4e2e9de07112d543842f735de4c3",
-      "sizeBytes": 26767,
+      "sha256": "1c87d93e11093493c6fbfb10e72f8b551539847af5128bcf2b360c67cae83b9e",
+      "sizeBytes": 26847,
       "source": {
         "repository": "https://github.com/sharafutdinovdi/revit-model-mcp-packs",
         "path": "packs/model-mcp.bim-utilities/model-mcp.bim-utilities.mcptools.json"
