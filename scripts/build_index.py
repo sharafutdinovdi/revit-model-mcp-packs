@@ -430,6 +430,7 @@ def build_entries(update: bool) -> list[dict[str, Any]]:
             "publisher": manifest["publisher"],
             "minProductVersion": manifest["minProductVersion"],
             "revitYears": manifest["revitYears"],
+            "testedRevitYears": sorted(set.intersection(*(set(m["testedRevitYears"]) for m in sealed["members"]))) if sealed["members"] else [],
             "capabilities": capabilities_of(sealed),
             "toolCount": len(sealed["members"]),
             "fingerprint": sealed["computed"],
