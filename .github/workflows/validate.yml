@@ -18,3 +18,7 @@ jobs:
           python-version: "3.12"
       - name: Validate packs and index
         run: python3 scripts/build_index.py --check
+      - name: Security checks
+        run: python3 scripts/security_check.py
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
