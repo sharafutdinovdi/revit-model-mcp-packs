@@ -28,11 +28,13 @@
       "label": "Unplaced rooms",
       "description": "List rooms that are not placed or have zero area.",
       "mode": "read",
-      "testedRevitYears": [],
+      "testedRevitYears": [
+        2026
+      ],
       "transaction": "auto",
       "parameters": "{\"additionalProperties\":false,\"properties\":{},\"type\":\"object\"}",
       "code": "var doc = ctx.Document;\nif (doc == null) return new { error = \"No active document.\" };\nconst int limit = 500;\nvar rows = new List<object>();\nvar total = 0;\nforeach (var room in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().OfType<Room>())\n{\n    var notPlaced = room.Location == null;\n    var noArea = room.Area <= 0;\n    if (!notPlaced && !noArea) continue;\n    total++;\n    if (rows.Count >= limit) continue;\n    rows.Add(new\n    {\n        id = room.Id.ToString(),\n        number = room.Number,\n        name = room.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString(),\n        level = room.Level?.Name,\n        issue = notPlaced ? \"Not placed\" : \"Not enclosed (area is zero)\"\n    });\n}\nreturn new { count = total, truncated = total > rows.Count, rooms = rows };\n",
-      "fingerprint": "fa228aaa038b541b948728ba96a477249bc0e401dd001d86b1c59e031bb008b5"
+      "fingerprint": "fe0de2f19162226f7f44fd09e6359bf7cfbb3589dcce27501417e7b16b032a45"
     },
     {
       "format": "revit-model-mcp/tool",
@@ -41,11 +43,13 @@
       "label": "Unnamed views",
       "description": "List views whose name starts with Copy of or contains Untitled.",
       "mode": "read",
-      "testedRevitYears": [],
+      "testedRevitYears": [
+        2026
+      ],
       "transaction": "auto",
       "parameters": "{\"additionalProperties\":false,\"properties\":{},\"type\":\"object\"}",
       "code": "var doc = ctx.Document;\nif (doc == null) return new { error = \"No active document.\" };\nconst int limit = 500;\nvar rows = new List<object>();\nvar total = 0;\nforeach (var view in new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase))\n{\n    if (view.IsTemplate) continue;\n    if (view.ViewType == ViewType.ProjectBrowser || view.ViewType == ViewType.SystemBrowser || view.ViewType == ViewType.Internal || view.ViewType == ViewType.Undefined) continue;\n    var name = view.Name ?? \"\";\n    if (!name.StartsWith(\"Copy of\", StringComparison.OrdinalIgnoreCase) && name.IndexOf(\"Untitled\", StringComparison.OrdinalIgnoreCase) < 0) continue;\n    total++;\n    if (rows.Count >= limit) continue;\n    rows.Add(new { id = view.Id.ToString(), name, type = view.ViewType.ToString() });\n}\nreturn new { count = total, truncated = total > rows.Count, views = rows };\n",
-      "fingerprint": "effe214598851a5d7aa15f1b072e404f3cca8230346e071f98a21cea0105e893"
+      "fingerprint": "4ca0a583ce90ba35a3616dcde41d0d60e544268a82331a7db76dde2822e96ff4"
     },
     {
       "format": "revit-model-mcp/tool",
@@ -54,12 +58,14 @@
       "label": "Level elevations",
       "description": "List levels sorted by elevation in millimetres, with the number of level-hosted elements on each.",
       "mode": "read",
-      "testedRevitYears": [],
+      "testedRevitYears": [
+        2026
+      ],
       "transaction": "auto",
       "parameters": "{\"additionalProperties\":false,\"properties\":{},\"type\":\"object\"}",
       "code": "var doc = ctx.Document;\nif (doc == null) return new { error = \"No active document.\" };\nvar counts = new Dictionary<string, int>();\nforeach (var element in new FilteredElementCollector(doc).WhereElementIsNotElementType())\n{\n    var levelId = element.LevelId;\n    if (levelId == null || levelId == ElementId.InvalidElementId) continue;\n    var key = levelId.ToString();\n    counts[key] = counts.TryGetValue(key, out var current) ? current + 1 : 1;\n}\nvar levels = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>()\n    .OrderBy(level => level.Elevation).ThenBy(level => level.Name, StringComparer.OrdinalIgnoreCase)\n    .Select(level => new\n    {\n        id = level.Id.ToString(),\n        name = level.Name,\n        elevationMm = Math.Round(ctx.ToMm(level.Elevation), 1),\n        elementCount = counts.TryGetValue(level.Id.ToString(), out var count) ? count : 0\n    })\n    .ToArray();\nreturn new { count = levels.Length, levels };\n",
-      "fingerprint": "be85d63856ff89103aa0ec2907dcb29d2d666b5a51bdfbbaa135ea382c91b04d"
+      "fingerprint": "a758338afec63dcc79815a08e1e2d1088a577792514a0dc2e3f7f733a7e3cfc6"
     }
   ],
-  "fingerprint": "2cbf58ec418f1fbdda5cdd8041855198d8013766173a3ab9b475387c1a636f92"
+  "fingerprint": "c6182c325e83fedc7aa2457929933a7d29afe5045361c54deab1399867987517"
 }
